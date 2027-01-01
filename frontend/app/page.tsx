@@ -1,4 +1,7 @@
 import { ProfileMusic } from "./profile-music";
+import { loadJohnDoesTopFour } from "./top-four";
+
+export const dynamic = "force-dynamic";
 
 const profile = {
   name: "John Doe",
@@ -12,7 +15,9 @@ const profile = {
   },
 };
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const topFour = await loadJohnDoesTopFour();
+
   return (
     <div className="site-frame mx-auto">
       <header className="masthead flex items-center gap-2">
@@ -43,7 +48,14 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        <ProfileMusic profileName={profile.name} />
+        {topFour === null ? (
+          <section className="panel profile-content" aria-labelledby="top-4">
+            <h2 className="panel-bar" id="top-4">Top 4 de {profile.name}</h2>
+            <p className="empty-selection">No pudimos cargar el Top 4. Recargá la página para volver a intentar.</p>
+          </section>
+        ) : (
+          <ProfileMusic profileName={profile.name} initialTopFour={topFour} />
+        )}
       </main>
     </div>
   );

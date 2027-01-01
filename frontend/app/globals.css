@@ -127,7 +127,7 @@ body {
   width: min(100%, 82px);
   aspect-ratio: 1;
   border: 2px groove #a1898a;
-  background: var(--cover);
+  background: var(--cover, repeating-linear-gradient(135deg, #dedcd0 0 6px, #bcb3aa 6px 8px));
 }
 
 .cover-cocteau { --cover: repeating-radial-gradient(at 24% 72%, #d28d96 0 5px, #e3aba0 5px 8px, #b26172 8px 15px); }

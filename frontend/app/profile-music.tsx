@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { TopFourAlbum } from "./top-four";
 
 const catalog = [
   { id: "heaven-or-las-vegas", title: "Heaven or Las Vegas", artist: "Cocteau Twins", cover: "cover-cocteau" },
@@ -11,20 +12,34 @@ const catalog = [
   { id: "vespertine", title: "Vespertine", artist: "Björk", cover: "cover-vespertine" },
 ];
 
-type Album = (typeof catalog)[number];
+type Album = TopFourAlbum & { cover?: string };
 
 const limit = 4;
-const initialAlbums = catalog.slice(0, limit);
-const initialRecommendation = {
-  album: catalog[0],
-  note: "Si te gustan las guitarras de Dynamo, probá este disco.",
-};
+const recommendedAlbumId = "heaven-or-las-vegas";
 
-export function ProfileMusic({ profileName }: { profileName: string }) {
+export function ProfileMusic({
+  profileName,
+  initialTopFour,
+}: {
+  profileName: string;
+  initialTopFour: TopFourAlbum[];
+}) {
+  const catalogById = new Map<string, Album>(catalog.map((album) => [album.id, album]));
+  const initialAlbums = initialTopFour.map((album) => ({
+    ...album,
+    cover: catalogById.get(album.id)?.cover,
+  }));
+  for (const album of initialAlbums) catalogById.set(album.id, album);
+  const recommendedAlbum = initialAlbums.find((album) => album.id === recommendedAlbumId);
   const [{ albums, recommendation }, setSelection] = useState<{
     albums: Album[];
-    recommendation: typeof initialRecommendation | null;
-  }>({ albums: initialAlbums, recommendation: initialRecommendation });
+    recommendation: { album: Album; note: string } | null;
+  }>({
+    albums: initialAlbums,
+    recommendation: recommendedAlbum
+      ? { album: recommendedAlbum, note: "Si te gustan las guitarras de Dynamo, probá este disco." }
+      : null,
+  });
   const isFull = albums.length === limit;
 
   function toggleAlbum(album: Album) {
@@ -62,7 +77,7 @@ export function ProfileMusic({ profileName }: { profileName: string }) {
             <ol className="album-shelf grid grid-cols-2 sm:grid-cols-4">
               {albums.map((album) => (
                 <li key={album.id} className="min-w-0">
-                  <span className={`album-cover ${album.cover}`} aria-hidden="true" />
+                  <span className={`album-cover ${album.cover ?? ""}`} aria-hidden="true" />
                   <strong>{album.title}</strong>
                   <span className="album-artist">{album.artist}</span>
                 </li>
@@ -75,7 +90,7 @@ export function ProfileMusic({ profileName }: { profileName: string }) {
           <section className="panel recommendation-panel" aria-labelledby="empeza-por-aca">
             <h2 id="empeza-por-aca" className="panel-bar">Empezá por acá</h2>
             <div className="recommendation-body flex items-start gap-3">
-              <span className={`album-cover ${recommendation.album.cover}`} aria-hidden="true" />
+              <span className={`album-cover ${recommendation.album.cover ?? ""}`} aria-hidden="true" />
               <div className="min-w-0">
                 <h3>{recommendation.album.title}</h3>
                 <p className="album-artist">{recommendation.album.artist}</p>
@@ -93,7 +108,7 @@ export function ProfileMusic({ profileName }: { profileName: string }) {
           </p>
           <fieldset className="album-catalog grid sm:grid-cols-2">
             <legend className="sr-only">Catálogo de prueba</legend>
-            {catalog.map((album) => {
+            {Array.from(catalogById.values(), (album) => {
               const isSelected = albums.some((entry) => entry.id === album.id);
 
               return (

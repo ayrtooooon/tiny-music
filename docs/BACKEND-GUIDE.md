@@ -54,9 +54,9 @@ En Java escribimos un método que devuelve datos. En Spring le ponemos una anota
 
 ### El controlador del Top 4 de John Doe
 
-El backend ya responde a `GET /api/profiles/john-doe/top-4` con cuatro discos de prueba. La ficha de Next.js todavía arranca con sus propios datos ficticios. La conexión entre ambas aplicaciones queda para otro tramo. [DemoTopFourController.java](../backend/src/main/java/com/tinymusic/backend/profile/DemoTopFourController.java) · [Selección en el frontend](../frontend/app/profile-music.tsx)
+El backend responde a `GET /api/profiles/john-doe/top-4` con cuatro discos de prueba. La ficha de Next.js usa esa respuesta para cargar su selección inicial. [DemoTopFourController.java](../backend/src/main/java/com/tinymusic/backend/profile/DemoTopFourController.java) · [Selección en el frontend](../frontend/app/profile-music.tsx)
 
-La ruta es literal y corresponde a un único perfil de demostración. Cada `id` coincide con el del catálogo ficticio del frontend para que más adelante podamos relacionar los datos por identificador, incluso si cambia el texto que mostramos como título.
+La ruta es literal y corresponde a un único perfil de demostración. Next.js usa el `id` para relacionar cada disco recibido con el catálogo de prueba, incluso si cambia el texto que mostramos como título.
 
 ```java
 package com.tinymusic.backend.profile;
@@ -134,6 +134,17 @@ El primer comando compila, ejecuta las pruebas y genera un **JAR ejecutable**, e
 ```powershell
 curl.exe -i http://127.0.0.1:8080/api/profiles/john-doe/top-4
 ```
+
+## 5. Cómo llega el GET a la ficha
+
+Al abrir la ficha, el navegador le pide la página a Next.js. **El servidor de Next.js hace el GET a Spring Boot**, recibe el JSON y se lo pasa al componente interactivo como selección inicial. En Spring se ejecuta el mismo `topFour()` que probamos con `curl.exe`. [Página de la ficha](../frontend/app/page.tsx) · [Petición al backend](../frontend/app/top-four.ts) · [Selector de discos](../frontend/app/profile-music.tsx)
+
+- **Cliente y servidor.** En esta solicitud, Next.js es el cliente HTTP y Spring Boot es el servidor. Como la llamada ocurre de servidor a servidor, el GET funciona sin configurar CORS para el navegador.
+- **`async` y `await`.** La página espera el resultado de `fetch` antes de preparar la ficha. `response.ok` verifica el estado HTTP y `response.json()` interpreta el cuerpo. La función comprueba los campos, la cantidad de discos y sus identificadores antes de usar la respuesta.
+- **`dynamic = "force-dynamic"` y `cache: "no-store"`.** La primera opción hace que Next.js renderice la ficha al recibir cada visita. La segunda indica que la petición al backend debe usar una respuesta nueva. Si la API devuelve otra selección, la ficha la muestra al recargar.
+- **Estado inicial y estado de edición.** `initialTopFour` es el dato que recibe el componente de React para inicializar su estado. Desde ahí podés agregar o quitar discos en el navegador. Al recargar, la selección inicial vuelve a venir del backend. Si Spring devuelve una lista vacía, se muestra el Top 4 vacío. Si la solicitud falla, la ficha avisa que no pudo cargarlo.
+
+Con el backend levantado según el paso anterior, corré `npm run dev` desde `frontend/` y abrí `http://localhost:3000`. Next.js usa `http://127.0.0.1:8080` como dirección predeterminada del backend. Si Spring arranca en otro puerto, configurá `TINY_MUSIC_BACKEND_URL` antes de iniciar Next.js. Esa variable se lee en el servidor de Next.js. [Peticiones desde componentes de servidor en Next.js](https://nextjs.org/docs/app/getting-started/fetching-data)
 
 ## Cómo vamos a sumar conceptos
 
