@@ -4,4 +4,4 @@ Tiny Music es un proyecto de curaduría musical para armar una ficha que exprese
 
 El repositorio tiene la base de Spring Boot. Las funcionalidades del MVP están definidas en [Producto](docs/PRODUCT.md).
 
-[Dirección visual](docs/DESIGN.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+[Dirección visual](docs/DESIGN.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Apuntes de Java y Spring Boot](docs/BACKEND-GUIDE.md) · [Roadmap](docs/ROADMAP.md)

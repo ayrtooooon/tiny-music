@@ -8,6 +8,7 @@ Antes de planificar o implementar, leer README.md y los documentos en docs/ rele
 
 - Colaborar con Ayrton paso a paso, en español rioplatense, explicando las decisiones técnicas y su propósito.
 - El proyecto debe servir también como aprendizaje y portfolio profesional.
+- Actualizar los [apuntes de aprendizaje de Java y Spring Boot](BACKEND-GUIDE.md) cada vez que aparezca un concepto nuevo en el backend. Explicar qué significa, cómo se lee y para qué lo usamos en Tiny Music. Enlazar los archivos relevantes y marcar los ejemplos didácticos de funcionalidades futuras.
 - Primero comprender y acordar la siguiente etapa. Proponer cambios, archivos afectados y criterio de aceptación antes de modificar archivos.
 - No crear ramas, commits, pushes, despliegues ni inicializar proyectos sin autorización explícita. No modificar archivos del repositorio sin consultar, salvo autorización concreta para esa tarea.
 - No incorporar funcionalidades, dependencias, servicios ni patrones arquitectónicos innecesarios; distinguir decisiones acordadas de ideas experimentales.
