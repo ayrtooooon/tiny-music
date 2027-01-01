@@ -42,7 +42,7 @@ Una **clase** define un tipo y sus métodos. Un **objeto** es una instancia conc
 
 1. Usa esa clase como punto de partida para la configuración.
 2. Activa la **configuración automática**. Spring Boot prepara componentes según las dependencias disponibles y la configuración del proyecto.
-3. Busca componentes en `com.tinymusic.backend` y sus subpaquetes. Por eso Spring podrá descubrir un controlador en `com.tinymusic.backend.profile`.
+3. Busca componentes en `com.tinymusic.backend` y sus subpaquetes. Así descubre el controlador del Top 4 en `com.tinymusic.backend.profile`.
 
 Spring reúne esos componentes en el **contexto de aplicación**, donde crea y gestiona los objetos que usa el backend. En este proyecto, Java llama a `main` cuando se inicia el proceso. Una vez preparado el contexto y levantado el servidor, Spring puede atender solicitudes. [Documentación de `@SpringBootApplication`](https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html)
 
@@ -50,11 +50,13 @@ Spring reúne esos componentes en el **contexto de aplicación**, donde crea y g
 
 Si ya sabés qué es un GET, acá nos interesa cómo se escribe en Java la parte que lo atiende, quién llama al método y cómo llega el resultado a la ficha de John Doe.
 
-En Java escribimos un método que devuelve datos. En Spring le ponemos una anotación que asocia ese método con una solicitud HTTP. En el ejemplo, `@GetMapping(...)` describe qué solicitud activa el método y `public List<Album> topFour()` declara el método que se va a ejecutar.
+En Java escribimos un método que devuelve datos. En Spring le ponemos una anotación que asocia ese método con una solicitud HTTP. En el controlador, `@GetMapping(...)` describe qué solicitud activa el método y `public List<Album> topFour()` declara el método que se va a ejecutar.
 
-### Ejemplo didáctico · Top 4 de John Doe
+### El controlador del Top 4 de John Doe
 
-Este ejemplo adelanta la primera integración. La ruta es ilustrativa y el ejemplo usa dos discos para que se vea completa la relación entre el código y el JSON. El proyecto actual todavía usa el catálogo ficticio en [el frontend](../frontend/app/profile-music.tsx).
+El backend ya responde a `GET /api/profiles/john-doe/top-4` con cuatro discos de prueba. La ficha de Next.js todavía arranca con sus propios datos ficticios. La conexión entre ambas aplicaciones queda para otro tramo. [DemoTopFourController.java](../backend/src/main/java/com/tinymusic/backend/profile/DemoTopFourController.java) · [Selección en el frontend](../frontend/app/profile-music.tsx)
+
+La ruta es literal y corresponde a un único perfil de demostración. Cada `id` coincide con el del catálogo ficticio del frontend para que más adelante podamos relacionar los datos por identificador, incluso si cambia el texto que mostramos como título.
 
 ```java
 package com.tinymusic.backend.profile;
@@ -69,43 +71,69 @@ public class DemoTopFourController {
     @GetMapping("/api/profiles/john-doe/top-4")
     public List<Album> topFour() {
         return List.of(
-            new Album("Heaven or Las Vegas", "Cocteau Twins"),
-            new Album("Dynamo", "Soda Stereo")
+            new Album("heaven-or-las-vegas", "Heaven or Las Vegas", "Cocteau Twins"),
+            new Album("dynamo", "Dynamo", "Soda Stereo"),
+            new Album("loveless", "Loveless", "My Bloody Valentine"),
+            new Album("bloom", "Bloom", "Beach House")
         );
     }
 
-    public record Album(String title, String artist) {}
+    public record Album(String id, String title, String artist) {}
 }
 ```
 
 1. **`@RestController`** le dice a Spring que descubra esta clase como controlador y escriba lo que devuelven sus métodos en el cuerpo de la respuesta HTTP. Spring crea y gestiona el objeto controlador.
 2. **`@GetMapping("/api/profiles/john-doe/top-4")`** asocia el GET de esa ruta con el método de abajo. Si cambiás el nombre Java de `topFour`, la ruta sigue definida por la anotación.
 3. **`public List<Album> topFour()`** declara un método público que devuelve una lista de álbumes. `<Album>` indica el tipo de los elementos. Los paréntesis vacíos dicen que el método recibe cero parámetros. Spring llama al método sobre el objeto controlador que creó.
-4. **`record Album(String title, String artist)`** define un tipo Java para transportar esos dos datos. Java genera el constructor y métodos para leerlos, como `title()` y `artist()`. Con `new Album(...)` creamos un objeto con los datos de un disco.
-5. **`return List.of(...)`** devuelve a Spring la lista ordenada. Spring MVC la convierte a JSON para escribir la respuesta. El método trabaja con objetos Java y Spring se ocupa de la conversión.
+4. **`record Album(String id, String title, String artist)`** define un tipo para llevar los tres datos de un disco. Java genera el **constructor**, que recibe esos valores al crear el objeto, y métodos para leerlos, como `id()` y `title()`. `new Album(...)` llama a ese constructor. El `record` vive dentro del controlador porque describe la forma de esta respuesta de prueba.
+5. **`return List.of(...)`** devuelve a Spring la lista en el orden en que escribimos los discos. `List.of` crea una lista que no admite agregar, sacar ni reemplazar elementos. Spring MVC **serializa** cada objeto, es decir, lo convierte al texto JSON que va en la respuesta.
 
 [Respuesta HTTP en Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responsebody.html) · [Ejemplo oficial de una API REST en Spring](https://spring.io/guides/gs/rest-service/)
 
-Si Next.js pide ese GET, el flujo del ejemplo es **solicitud HTTP → Spring encuentra la ruta → llama a `topFour()` → recibe la lista Java → responde con JSON**. Este sería el cuerpo de la respuesta.
+Cuando un cliente pide ese GET, el recorrido es **solicitud HTTP → Spring encuentra la ruta → llama a `topFour()` → recibe la lista Java → responde con JSON**. La respuesta lleva el estado `200 OK`, el encabezado `Content-Type: application/json` y este cuerpo.
 
 ```json
 [
-  {"title": "Heaven or Las Vegas", "artist": "Cocteau Twins"},
-  {"title": "Dynamo", "artist": "Soda Stereo"}
+  {"id": "heaven-or-las-vegas", "title": "Heaven or Las Vegas", "artist": "Cocteau Twins"},
+  {"id": "dynamo", "title": "Dynamo", "artist": "Soda Stereo"},
+  {"id": "loveless", "title": "Loveless", "artist": "My Bloody Valentine"},
+  {"id": "bloom", "title": "Bloom", "artist": "Beach House"}
 ]
 ```
 
 Una forma de comprobar si entendiste la diferencia es preguntarte quién llama a cada método. **Java llama a `main` al arrancar. Spring llama a `topFour` cada vez que atiende un GET de esa ruta.**
 
-## 4. Qué se puede comprobar hoy
+## 4. Cómo probamos el controlador
 
-Podés correr la prueba en PowerShell desde `backend/`.
+Podés correr las pruebas en PowerShell desde `backend/`.
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-La prueba actual usa `@SpringBootTest` para cargar el contexto de Spring. Aunque el cuerpo de `contextLoads()` esté vacío, un error al preparar ese contexto hace fallar la prueba. En el repaso del proyecto pasó una prueba. Cuando implementemos el GET, vamos a comprobar también qué ruta responde, qué JSON devuelve y cómo recibe los datos la ficha. [BackendApplicationTests.java](../backend/src/test/java/com/tinymusic/backend/BackendApplicationTests.java)
+La prueba de arranque usa `@SpringBootTest` para cargar el contexto general de Spring. Aunque el cuerpo de `contextLoads()` esté vacío, un error al preparar ese contexto hace fallar la prueba. [BackendApplicationTests.java](../backend/src/test/java/com/tinymusic/backend/BackendApplicationTests.java)
+
+La prueba nueva carga solo la parte web con `@WebMvcTest(DemoTopFourController.class)`. Usa **MockMvc** para pasar una solicitud por Spring MVC y comprobar la ruta, el `200 OK`, el tipo de contenido y los cuatro discos en orden. MockMvc llama al controlador real en un entorno de prueba, sin abrir un puerto. [DemoTopFourControllerTests.java](../backend/src/test/java/com/tinymusic/backend/profile/DemoTopFourControllerTests.java) · [Pruebas MVC en Spring Boot](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html)
+
+- **`@Autowired` en el constructor.** Spring entrega el objeto `MockMvc` al crear la instancia de prueba. `this.mvc = mvc` guarda el parámetro `mvc` en el campo de esa instancia. `private` limita el acceso al campo y `final` permite asignar esa referencia una sola vez.
+- **`import static`.** Permite escribir `get(...)`, `status()` y `content()` directamente en la prueba. Son métodos estáticos de las clases de utilidades de Spring Test.
+- **`throws Exception`.** Le permite al método de prueba propagar una excepción que ocurra al simular la solicitud. JUnit registra una excepción inesperada como un fallo.
+- **`"""` y `JsonCompareMode.STRICT`.** Las tres comillas delimitan un bloque de texto de Java que nos permite escribir el JSON en varias líneas. La comparación estricta comprueba los valores y el orden del arreglo, aunque cambien los espacios o los saltos de línea del JSON.
+
+### Probarlo con el servidor levantado
+
+En PowerShell, desde `backend/`, empaquetá el backend y arrancalo en tu máquina.
+
+```powershell
+.\mvnw.cmd -B -ntp package
+java -jar .\target\backend-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1
+```
+
+El primer comando compila, ejecuta las pruebas y genera un **JAR ejecutable**, el archivo que empaqueta la aplicación con lo necesario para arrancar. El segundo ejecuta ese JAR con Java. Desde otra terminal, pedí la ruta y mirá los encabezados y el cuerpo.
+
+```powershell
+curl.exe -i http://127.0.0.1:8080/api/profiles/john-doe/top-4
+```
 
 ## Cómo vamos a sumar conceptos
 
