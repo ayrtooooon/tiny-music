@@ -134,6 +134,24 @@ body {
 .cover-dynamo { --cover: linear-gradient(138deg, #69425b 26%, #d77d86 26% 58%, #a13c58 58% 76%, #e8afa4 76%); }
 .cover-loveless { --cover: repeating-linear-gradient(110deg, #a2455e 0 7px, #d67a88 7px 11px, #bf556a 11px 18px); }
 .cover-bloom { --cover: linear-gradient(42deg, #877382 44%, #dcb6c8 44% 62%, #ba8aa6 62%); }
+.cover-dummy { --cover: repeating-linear-gradient(125deg, #2b393e 0 7px, #536a73 7px 10px, #67777a 10px 16px); }
+.cover-vespertine { --cover: repeating-radial-gradient(at 25% 70%, #a49a91 0 5px, #e5dad2 5px 10px, #bbaeb0 10px 14px); }
+
+.empty-selection { padding: 8px; }
+.catalog-status { padding: 6px 8px; border-bottom: 1px dotted #9a9684; }
+.album-catalog { gap: 4px; min-width: 0; padding: 6px 8px 8px; }
+.catalog-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  border: 1px solid #bcb3aa;
+  background: #f1eee5;
+}
+.catalog-option:has(:checked) { border-color: #b28e96; background: #f1e5e4; }
+.catalog-option:has(:disabled) { color: var(--muted-ink); }
+.catalog-option:focus-within { outline: 2px solid #372960; outline-offset: 1px; }
+.catalog-option input { width: 15px; height: 15px; flex: 0 0 15px; accent-color: var(--rose-ink); }
 
 .recommendation-body { padding: 8px; }
 .recommendation-body .album-cover { width: 43px; flex: 0 0 43px; }
@@ -159,5 +177,6 @@ body {
 }
 
 @media (pointer: coarse) {
+  .catalog-option { min-height: 44px; }
   .profile-index a { display: inline-flex; align-items: center; min-height: 44px; }
 }
